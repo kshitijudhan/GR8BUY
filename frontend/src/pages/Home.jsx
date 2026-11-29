@@ -10,6 +10,7 @@ import { PaginationIndex } from "@/components/Home/PaginationIndex";
 import ProductNotFound from "@/components/Home/ProductNotFound";
 import { Helmet } from "react-helmet-async";
 import houseIcon from "@/assets/house.svg";
+import { getProducts } from "@/lib/api";
 
 const PRODUCTS_PER_PAGE = 16;
 
@@ -24,13 +25,7 @@ function Home() {
   const endIndex = startIndex + PRODUCTS_PER_PAGE;
 
   useEffect(() => {
-    fetch("https://dummyjson.com/products?limit=0")
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`API error! Status: ${res.status}`);
-        }
-        return res.json();
-      })
+    getProducts()
       .then((data) => {
         setProducts(data.products);
         setIsLoading(false);
