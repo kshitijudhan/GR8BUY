@@ -6,8 +6,17 @@ import Wishlist from "./pages/Wishlist";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import { HelmetProvider } from "react-helmet-async";
+import { useEffect } from "react";
+import { useDispatch } from "react-redux";
+import { loadCurrentUser } from "@/redux/authSlice";
+import Signup from "./pages/Signup";
 
 function App() {
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(loadCurrentUser());
+  }, [dispatch]);
   return (
     <>
       <HelmetProvider>
@@ -18,6 +27,7 @@ function App() {
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/login" element={<Login />} />
           <Route path="*" element={<NotFound />} />
+          <Route path="/signup" element={<Signup />} />
         </Routes>
       </HelmetProvider>
     </>

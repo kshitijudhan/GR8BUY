@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import cartReducer from "./cartSlice";
 import currencyReducer from "./currencySlice";
 import wishlistReducer from "./wishlistSlice";
+import authReducer from "./authSlice";
 
 const localStorageMiddleware = (store) => (next) => (action) => {
   const result = next(action);
@@ -22,6 +23,7 @@ export const store = configureStore({
     cart: cartReducer,
     currency: currencyReducer,
     wishlist: wishlistReducer,
+    auth: authReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(localStorageMiddleware),

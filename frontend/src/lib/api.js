@@ -1,14 +1,44 @@
 const API_BASE = "/api";
 
-async function request(path) {
-  const response = await fetch(`${API_BASE}${path}`);
+async function request(path, options = {}) {
+  const response = await fetch(`${API_BASE}${path}`, {
+    credentials: "include",
+    ...options,
+    headers: {
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...options.headers,
+    },
+  });
+
+  const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(`Request failed: ${response.status}`);
+    const error = new Error(
+      data.message || `Request failed: ${response.status}`,
+    );
+    error.status = response.status;
+    throw error;
   }
 
-  return response.json();
+  return data;
 }
 
+export const registerRequest = (details) =>
+  request("/auth/register", {
+    method: "POST",
+    body: JSON.stringify(details),
+  });
+
+export const loginRequest = (details) =>
+  request("/auth/login", {
+    method: "POST",
+    body: JSON.stringify(details),
+  });
+
+export const currentUserRequest = () => request("/auth/me");
+
+export const logoutRequest = () => request("/auth/logout", { method: "POST" });
+
 export const getProducts = () => request("/products");
+
 export const getProductById = (id) => request(`/products/${id}`);

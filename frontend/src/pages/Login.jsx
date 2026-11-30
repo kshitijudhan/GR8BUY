@@ -9,15 +9,31 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import userIcon from "@/assets/user.svg";
+import { useDispatch, useSelector } from "react-redux";
+import { loginUser } from "@/redux/authSlice";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showpassword, setShowpassword] = useState(false);
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-  const passwordRegex =
-    /^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=])(?=\S+$).{8,20}$/;
   const navigate = useNavigate();
+
+  const dispatch = useDispatch();
+  const isSubmitting = useSelector((state) => state.auth.status === "loading");
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    try {
+      await dispatch(loginUser({ email, password })).unwrap();
+      toast.success("Login successful", { position: "top-center" });
+      navigate("/");
+    } catch (error) {
+      toast.error(typeof error === "string" ? error : "Login failed", {
+        position: "top-center",
+      });
+    }
+  };
 
   return (
     <>
@@ -38,7 +54,7 @@ export default function Login() {
           </CardHeader>
 
           <CardContent>
-            <form className="space-y-6">
+            <form className="space-y-6" onSubmit={handleSubmit}>
               {/* Email */}
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
@@ -101,30 +117,11 @@ export default function Login() {
 
               {/* Login Button */}
               <Button
-                type="button"
+                type="submit"
                 className="w-full"
-                disabled={!email || !password}
-                onClick={() => {
-                  if (!emailRegex.test(email)) {
-                    toast.error("Please enter a valid email", {
-                      position: "top-center",
-                    });
-                  } else if (!passwordRegex.test(password)) {
-                    toast.error(
-                      "Password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character",
-                      {
-                        position: "top-center",
-                      },
-                    );
-                  } else {
-                    toast.success("Login Successful", {
-                      position: "top-center",
-                    });
-                    navigate("/");
-                  }
-                }}
+                disabled={!email || !password || isSubmitting}
               >
-                Login
+                {isSubmitting ? "Logging in..." : "Login"}
               </Button>
 
               {/* Signup */}

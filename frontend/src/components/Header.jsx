@@ -7,6 +7,8 @@ import { HashLink } from "react-router-hash-link";
 import { useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { toast } from "sonner";
+import { useDispatch } from "react-redux";
+import { logoutUser } from "@/redux/authSlice";
 
 function Header({ setSearchitem }) {
   const [searchtext, setSearchtext] = useState("");
@@ -14,6 +16,22 @@ function Header({ setSearchitem }) {
   const searchButtonRef = useRef(null);
   const cartItems = useSelector((state) => state.cart.cartItems);
   const wishlist = useSelector((state) => state.wishlist.wishlistItems);
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
+
+  const handleAccountClick = async () => {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+
+    try {
+      await dispatch(logoutUser()).unwrap();
+      toast.success("Logged out");
+    } catch {
+      toast.error("Could not log out");
+    }
+  };
 
   return (
     <>
@@ -97,11 +115,10 @@ function Header({ setSearchitem }) {
 
             <Button
               variant="ghost"
-              size="icon-lg"
               className="rounded-full"
-              onClick={() => navigate("/login")}
+              onClick={handleAccountClick}
             >
-              <User size={30} />
+              {user ? `Log out (${user.name})` : <User size={30} />}
             </Button>
 
             <Button
