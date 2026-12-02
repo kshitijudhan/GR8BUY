@@ -42,3 +42,13 @@ export const logoutRequest = () => request("/auth/logout", { method: "POST" });
 export const getProducts = () => request("/products");
 
 export const getProductById = (id) => request(`/products/${id}`);
+
+export const getCart = () => request("/cart");
+
+export const saveCart = (items) =>
+  request("/cart", {
+    method: "PUT",
+    body: JSON.stringify({
+      items: items.map(({ id, quantity }) => ({ id, quantity })),
+    }),
+  });

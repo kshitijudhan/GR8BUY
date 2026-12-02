@@ -10,13 +10,32 @@ import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { loadCurrentUser } from "@/redux/authSlice";
 import Signup from "./pages/Signup";
+import { useSelector } from "react-redux";
+import { loadAndMergeCart } from "@/redux/cartSlice";
 
 function App() {
   const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
+  const cartSyncStatus = useSelector((state) => state.cart.syncStatus);
+  const sessionStatus = useSelector((state) => state.auth.sessionStatus);
 
   useEffect(() => {
     dispatch(loadCurrentUser());
   }, [dispatch]);
+
+  useEffect(() => {
+    if (user) {
+      dispatch(loadAndMergeCart());
+    }
+  }, [user, dispatch]);
+
+  if (
+    sessionStatus !== "complete" ||
+    (user && cartSyncStatus !== "ready" && cartSyncStatus !== "failed")
+  ) {
+    return <p>Loading your account...</p>;
+  }
+
   return (
     <>
       <HelmetProvider>
@@ -26,8 +45,8 @@ function App() {
           <Route path="/cart" element={<Cart />} />
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/login" element={<Login />} />
-          <Route path="*" element={<NotFound />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </HelmetProvider>
     </>

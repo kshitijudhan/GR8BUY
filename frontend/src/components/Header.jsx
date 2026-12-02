@@ -9,6 +9,7 @@ import { useSelector } from "react-redux";
 import { toast } from "sonner";
 import { useDispatch } from "react-redux";
 import { logoutUser } from "@/redux/authSlice";
+import { clearCart } from "@/redux/cartSlice";
 
 function Header({ setSearchitem }) {
   const [searchtext, setSearchtext] = useState("");
@@ -27,6 +28,8 @@ function Header({ setSearchitem }) {
 
     try {
       await dispatch(logoutUser()).unwrap();
+      dispatch(clearCart());
+      localStorage.removeItem("cartOwnerId");
       toast.success("Logged out");
     } catch {
       toast.error("Could not log out");
