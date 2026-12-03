@@ -7,9 +7,60 @@ import cartReducer, {
   clearCart,
 } from "./cartSlice";
 import currencyReducer from "./currencySlice";
-import wishlistReducer from "./wishlistSlice";
 import authReducer from "./authSlice";
 import { saveCart } from "@/lib/api";
+import wishlistReducer, {
+  addToWishlist,
+  removeFromwishlist,
+  clearWishlist,
+} from "./wishlistSlice";
+import { saveWishlist } from "@/lib/api";
+
+const wishlistMutationTypes = new Set([
+  addToWishlist.type,
+  removeFromwishlist.type,
+  clearWishlist.type,
+]);
+
+let wishlistSyncQueue = Promise.resolve();
+
+const backendWishlistMiddleware = (store) => (next) => (action) => {
+  const result = next(action);
+
+  if (!wishlistMutationTypes.has(action.type)) return result;
+
+  const { auth, wishlist } = store.getState();
+
+  if (
+    !auth.user ||
+    wishlist.syncStatus !== "ready" ||
+    wishlist.syncUserId !== auth.user.id
+  ) {
+    return result;
+  }
+
+  const userId = auth.user.id;
+  const products = wishlist.wishlistItems;
+
+  wishlistSyncQueue = wishlistSyncQueue
+    .catch(() => {})
+    .then(() => {
+      const currentState = store.getState();
+
+      if (
+        currentState.auth.user?.id !== userId ||
+        currentState.wishlist.syncStatus !== "ready" ||
+        currentState.wishlist.syncUserId !== userId
+      ) {
+        return;
+      }
+
+      return saveWishlist(products);
+    })
+    .catch((error) => console.error("Could not sync wishlist:", error));
+
+  return result;
+};
 
 const cartMutationTypes = new Set([
   addToCart.type,
@@ -83,6 +134,7 @@ export const store = configureStore({
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(
       backendCartMiddleware,
+      backendWishlistMiddleware,
       localStorageMiddleware,
     ),
 });

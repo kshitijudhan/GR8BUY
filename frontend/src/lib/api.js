@@ -52,3 +52,13 @@ export const saveCart = (items) =>
       items: items.map(({ id, quantity }) => ({ id, quantity })),
     }),
   });
+
+export const getWishlist = () => request("/wishlist");
+
+export const saveWishlist = (products) =>
+  request("/wishlist", {
+    method: "PUT",
+    body: JSON.stringify({
+      ids: products.map((product) => product.id),
+    }),
+  });

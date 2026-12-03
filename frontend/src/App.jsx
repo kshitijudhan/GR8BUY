@@ -12,12 +12,14 @@ import { loadCurrentUser } from "@/redux/authSlice";
 import Signup from "./pages/Signup";
 import { useSelector } from "react-redux";
 import { loadAndMergeCart } from "@/redux/cartSlice";
+import { loadAndMergeWishlist } from "@/redux/wishlistSlice";
 
 function App() {
   const dispatch = useDispatch();
   const user = useSelector((state) => state.auth.user);
   const cartSyncStatus = useSelector((state) => state.cart.syncStatus);
   const sessionStatus = useSelector((state) => state.auth.sessionStatus);
+  const wishlistSyncStatus = useSelector((state) => state.wishlist.syncStatus);
 
   useEffect(() => {
     dispatch(loadCurrentUser());
@@ -26,13 +28,15 @@ function App() {
   useEffect(() => {
     if (user) {
       dispatch(loadAndMergeCart());
+      dispatch(loadAndMergeWishlist());
     }
   }, [user, dispatch]);
 
-  if (
-    sessionStatus !== "complete" ||
-    (user && cartSyncStatus !== "ready" && cartSyncStatus !== "failed")
-  ) {
+  const cartIsLoading = user && !["ready", "failed"].includes(cartSyncStatus);
+  const wishlistIsLoading =
+    user && !["ready", "failed"].includes(wishlistSyncStatus);
+
+  if (sessionStatus !== "complete" || cartIsLoading || wishlistIsLoading) {
     return <p>Loading your account...</p>;
   }
 
