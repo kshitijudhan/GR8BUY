@@ -32,3 +32,11 @@ export const requireAuth = async (req, res, next) => {
     return res.status(500).json({ message: "Could not verify session" });
   }
 };
+
+export const requireAdmin = (req, res, next) => {
+  if (req.user?.role !== "admin") {
+    return res.status(403).json({ message: "Admin access required" });
+  }
+
+  return next();
+};
