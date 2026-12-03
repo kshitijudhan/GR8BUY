@@ -2,7 +2,7 @@ import { Product } from "../models/product.model.js";
 
 const formatProduct = (product) => {
   const { sourceId, ...productData } = product.toObject();
-  return { ...productData, id: sourceId };
+  return { ...productData, id: sourceId ?? productData._id.toString() };
 };
 
 const getProducts = async (req, res) => {
@@ -20,24 +20,22 @@ const getProducts = async (req, res) => {
 };
 
 const getProductById = async (req, res) => {
-  const sourceId = Number(req.params.id);
+  const id = req.params.id;
+  let product;
 
-  if (!Number.isInteger(sourceId) || sourceId < 1) {
+  if (/^\d+$/.test(id)) {
+    product = await Product.findOne({ sourceId: Number(id) });
+  } else if (/^[a-f\d]{24}$/i.test(id)) {
+    product = await Product.findById(id);
+  } else {
     return res.status(400).json({ message: "Invalid product ID" });
   }
 
-  try {
-    const product = await Product.findOne({ sourceId });
-
-    if (!product) {
-      return res.status(404).json({ message: "Product not found" });
-    }
-
-    res.status(200).json(formatProduct(product));
-  } catch (error) {
-    console.error("Could not fetch product:", error);
-    res.status(500).json({ message: "Could not fetch product" });
+  if (!product) {
+    return res.status(404).json({ message: "Product not found" });
   }
+
+  return res.status(200).json(formatProduct(product));
 };
 
 export { getProducts, getProductById };

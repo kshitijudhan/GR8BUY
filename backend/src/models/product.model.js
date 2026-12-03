@@ -67,7 +67,6 @@ const productSchema = new Schema(
   {
     sourceId: {
       type: Number,
-      required: true,
       unique: true,
       sparse: true,
     },
@@ -163,11 +162,6 @@ const productSchema = new Schema(
     images: {
       type: [String],
       required: true,
-    },
-    role: {
-      type: String,
-      enum: ["user", "admin"],
-      default: "user",
     },
   },
   { timestamps: true },

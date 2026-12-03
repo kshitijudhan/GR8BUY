@@ -62,3 +62,9 @@ export const saveWishlist = (products) =>
       ids: products.map((product) => product.id),
     }),
   });
+
+export const createProduct = (product) =>
+  request("/admin/products", {
+    method: "POST",
+    body: JSON.stringify(product),
+  });

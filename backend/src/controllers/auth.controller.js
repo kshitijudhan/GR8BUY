@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import { authCookieOptions } from "../config/auth.js";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const passwordPattern =
   /^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=])(?=\S+$).{8,20}$/;
 
@@ -35,6 +36,7 @@ const registerUser = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        role: user.role,
       },
     });
   } catch (error) {
@@ -88,6 +90,7 @@ const loginUser = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        role: user.role,
       },
     });
   } catch (error) {
@@ -97,10 +100,10 @@ const loginUser = async (req, res) => {
 };
 
 const getCurrentUser = (req, res) => {
-  const { _id, name, email } = req.user;
+  const { _id, name, email, role } = req.user;
 
   return res.status(200).json({
-    user: { id: _id, name, email },
+    user: { id: _id, name, email, role },
   });
 };
 

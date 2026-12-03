@@ -1,5 +1,5 @@
-import { Product } from "../models/product.model.js";
 import { Wishlist } from "../models/wishlist.model.js";
+import { findProductByPublicId, isValidProductId } from "../utils/productId.js";
 
 export const getWishlist = async (req, res) => {
   try {
@@ -7,14 +7,16 @@ export const getWishlist = async (req, res) => {
       "products",
     );
 
-    const products = (wishlist?.products ?? []).map((product) => {
-      const { sourceId, ...productData } = product.toObject();
+    const products = (wishlist?.products ?? [])
+      .filter(Boolean)
+      .map((product) => {
+        const { sourceId, ...productData } = product.toObject();
 
-      return {
-        ...productData,
-        id: sourceId ?? productData._id.toString(),
-      };
-    });
+        return {
+          ...productData,
+          id: sourceId ?? productData._id.toString(),
+        };
+      });
 
     return res.status(200).json({ products });
   } catch (error) {
@@ -26,21 +28,18 @@ export const getWishlist = async (req, res) => {
 export const saveWishlist = async (req, res) => {
   const ids = req.body?.ids;
 
-  if (
-    !Array.isArray(ids) ||
-    ids.some((id) => !Number.isInteger(id) || id < 1)
-  ) {
+  if (!Array.isArray(ids) || ids.some((id) => !isValidProductId(id))) {
     return res.status(400).json({ message: "Wishlist IDs are invalid" });
   }
 
-  const uniqueIds = [...new Set(ids)];
+  const uniqueIds = [...new Map(ids.map((id) => [String(id), id])).values()];
 
   try {
-    const products = await Product.find({
-      sourceId: { $in: uniqueIds },
-    });
+    const products = await Promise.all(
+      uniqueIds.map((id) => findProductByPublicId(id)),
+    );
 
-    if (products.length !== uniqueIds.length) {
+    if (products.some((product) => !product)) {
       return res
         .status(404)
         .json({ message: "A wishlist product was not found" });

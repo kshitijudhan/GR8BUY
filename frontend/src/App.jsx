@@ -1,10 +1,11 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Home from "./pages/Home";
 import Product from "./pages/Product";
 import Cart from "./pages/Cart";
 import Wishlist from "./pages/Wishlist";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
+import AdminProducts from "./pages/AdminProducts";
 import { HelmetProvider } from "react-helmet-async";
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
@@ -13,6 +14,16 @@ import Signup from "./pages/Signup";
 import { useSelector } from "react-redux";
 import { loadAndMergeCart } from "@/redux/cartSlice";
 import { loadAndMergeWishlist } from "@/redux/wishlistSlice";
+
+function AdminRoute({ children }) {
+  const user = useSelector((state) => state.auth.user);
+
+  if (!user || user.role !== "admin") {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+}
 
 function App() {
   const dispatch = useDispatch();
@@ -50,6 +61,14 @@ function App() {
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route
+            path="/admin/products"
+            element={
+              <AdminRoute>
+                <AdminProducts />
+              </AdminRoute>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </HelmetProvider>

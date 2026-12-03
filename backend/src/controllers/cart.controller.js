@@ -1,5 +1,6 @@
 import { Cart } from "../models/cart.model.js";
 import { Product } from "../models/product.model.js";
+import { findProductByPublicId, isValidProductId } from "../utils/productId.js";
 
 export const getCart = async (req, res) => {
   try {
@@ -29,23 +30,19 @@ export const getCart = async (req, res) => {
 export const saveCart = async (req, res) => {
   const items = req.body?.items;
 
-  if (!Array.isArray(items)) {
-    return res.status(400).json({ message: "Cart items must be an array" });
+  if (
+    !Array.isArray(items) ||
+    items.some(
+      (item) =>
+        !isValidProductId(item?.id) ||
+        !Number.isInteger(item?.quantity) ||
+        item.quantity < 1,
+    )
+  ) {
+    return res.status(400).json({ message: "Cart items are invalid" });
   }
 
-  const hasInvalidItem = items.some(
-    (item) =>
-      !Number.isInteger(item?.id) ||
-      item.id < 1 ||
-      !Number.isInteger(item?.quantity) ||
-      item.quantity < 1,
-  );
-
-  if (hasInvalidItem) {
-    return res.status(400).json({ message: "Cart contains invalid items" });
-  }
-
-  const ids = items.map((item) => item.id);
+  const ids = items.map((item) => String(item.id));
 
   if (new Set(ids).size !== ids.length) {
     return res
@@ -54,17 +51,20 @@ export const saveCart = async (req, res) => {
   }
 
   try {
-    const products = await Product.find({ sourceId: { $in: ids } });
-    const productsBySourceId = new Map(
-      products.map((product) => [product.sourceId, product]),
+    const products = await Promise.all(
+      items.map((item) => findProductByPublicId(item.id)),
     );
 
-    if (products.length !== ids.length) {
+    if (products.some((product) => !product)) {
       return res.status(404).json({ message: "A cart product was not found" });
     }
 
+    const productsById = new Map(
+      items.map((item, index) => [String(item.id), products[index]]),
+    );
+
     for (const item of items) {
-      const product = productsBySourceId.get(item.id);
+      const product = productsById.get(String(item.id));
 
       if (item.quantity > product.stock) {
         return res.status(409).json({
@@ -74,7 +74,7 @@ export const saveCart = async (req, res) => {
     }
 
     const savedItems = items.map((item) => ({
-      product: productsBySourceId.get(item.id)._id,
+      product: productsById.get(String(item.id))._id,
       quantity: item.quantity,
     }));
 
