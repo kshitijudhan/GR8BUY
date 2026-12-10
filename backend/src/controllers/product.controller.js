@@ -1,6 +1,7 @@
 import { Product } from "../models/product.model.js";
 
 const formatProduct = (product) => {
+  // Keep source IDs private while preserving the frontend's public product ID.
   const { sourceId, ...productData } = product.toObject();
   return { ...productData, id: sourceId ?? productData._id.toString() };
 };

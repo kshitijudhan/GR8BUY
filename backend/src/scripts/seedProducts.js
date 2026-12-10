@@ -9,6 +9,7 @@ const seedProduct = async () => {
     if (!res.ok) throw new Error("There is some error while fetching");
     const data = await res.json();
     const products = data.products;
+    // Upsert by sourceId so rerunning the seed updates starter products safely.
     const operations = products.map(({ id, ...product }) => ({
       updateOne: {
         filter: { sourceId: id },
